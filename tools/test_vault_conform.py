@@ -13,6 +13,8 @@ import vault_conform  # noqa: E402
 
 TODAY = "2026-12-09"  # fixed "today" so that the Summary rule does not depend on the run date
 ADOPTED = "2026-12-01"
+VERSION = vault_conform.CHECKER_VERSION
+MAJOR, MINOR, _ = (int(x) for x in VERSION.split("."))
 
 
 class ConformTest(unittest.TestCase):
@@ -84,7 +86,7 @@ class ConformTest(unittest.TestCase):
     def test_version_mismatch(self):
         self.stamp()
         p = self.vault / "README.md"
-        p.write_text(p.read_text(encoding="utf-8").replace("Contract version: 1.0.0", "Contract version: 0.9.0"), encoding="utf-8")
+        p.write_text(p.read_text(encoding="utf-8").replace("Contract version: %s" % VERSION, "Contract version: 0.9.0"), encoding="utf-8")
         self.assertTrue(any("0.9.0" in x for x in self.probs()))
 
     def test_contract_without_semver(self):
@@ -350,22 +352,22 @@ class ConformTest(unittest.TestCase):
         self.stamp()
         for rel in ("README.md", "CONTRACT.md"):
             p = self.vault / rel
-            p.write_text(re.sub(r"1\.0\.0", "2.0.0", p.read_text(encoding="utf-8")), encoding="utf-8")
+            p.write_text(p.read_text(encoding="utf-8").replace(VERSION, "%d.0.0" % (MAJOR + 1)), encoding="utf-8")
         self.assertTrue(any("different major version" in x for x in self.probs()))
 
     def test_newer_minor_is_warning(self):
         self.stamp()
         for rel in ("README.md", "CONTRACT.md"):
             p = self.vault / rel
-            p.write_text(re.sub(r"1\.0\.0", "1.1.0", p.read_text(encoding="utf-8")), encoding="utf-8")
+            p.write_text(p.read_text(encoding="utf-8").replace(VERSION, "%d.%d.0" % (MAJOR, MINOR + 1)), encoding="utf-8")
         probs, warns = self.check()
         self.assertEqual(probs, [])
         self.assertTrue(any("newer than this checker" in w for w in warns))
 
     def test_altered_contract_body(self):
         self.stamp()
-        self.write("CONTRACT.md", "---\ncontract_version: 1.0.0\n---\nanything\n")
-        self.assertIn("CONTRACT.md: body differs from contract 1.0.0", self.probs())
+        self.write("CONTRACT.md", "---\ncontract_version: %s\n---\nanything\n" % VERSION)
+        self.assertIn("CONTRACT.md: body differs from contract %s" % VERSION, self.probs())
 
     def test_contract_extra_frontmatter_ok(self):
         self.stamp()
@@ -412,6 +414,49 @@ class ConformTest(unittest.TestCase):
         self.stamp(mail=True)
         self.write("projects/shared/alex/mail-archive/2026/12/2026-12-09-1015-robin-hello.md", "hi\n")
         self.assertEqual(len(self.probs(mail=True)), 1)
+
+    def hub(self, now, name="demo-app", last_active="2026-12-08"):
+        self.write("projects/index.md", "# Open projects\n\n- [[%s]]: an app. Active, last active %s. Next: ship\n"
+                   % (name, last_active))
+        self.write("projects/%s/%s.md" % (name, name), "# %s\n\nAn app.\n\n## Now\n%s\n## Notes\n- 2026-12-09 later note\n"
+                   % (name, now))
+
+    def hub_warns(self):
+        return [w for w in self.warns() if "Status" in w or "last active" in w]
+
+    def test_hub_current_passes(self):
+        self.stamp()
+        self.hub("- Status (2026-12-08): works, see [[demo-notes#build]]\n- Next: ship 2026-12-20\n")
+        self.assertEqual(self.hub_warns(), [])
+        self.assertEqual(self.probs(), [])
+
+    def test_hub_two_status_lines_warns(self):
+        self.stamp()
+        self.hub("- Status (2026-12-05): old\n- Status (2026-12-08): new\n- Next: ship\n")
+        w = self.hub_warns()
+        self.assertEqual(len(w), 1)
+        self.assertIn("2 'Status (' lines", w[0])
+        self.assertEqual(self.probs(), [])
+
+    def test_hub_date_after_status_warns(self):
+        self.stamp()
+        self.hub("- Status (2026-12-05): old\n- 2026-12-08: something happened\n- Next: ship\n")
+        w = self.hub_warns()
+        self.assertEqual(len(w), 1)
+        self.assertIn("mentions 2026-12-08, later than its Status date 2026-12-05", w[0])
+
+    def test_hub_index_last_active_stale_warns(self):
+        self.stamp()
+        self.hub("- Status (2026-12-08): works\n- Next: ship\n", last_active="2026-12-01")
+        w = self.hub_warns()
+        self.assertEqual(len(w), 1)
+        self.assertIn("demo-app last active 2026-12-01", w[0])
+
+    def test_hub_future_dates_and_shared_ignored(self):
+        self.stamp()
+        self.hub("- Status (2026-12-08): works\n- Next: release on 2026-12-30\n")
+        self.write("projects/shared/shared.md", "# Shared\n\n## Now\n- Status (2026-01-01): a\n- Status (2026-01-02): b\n")
+        self.assertEqual(self.hub_warns(), [])
 
     def test_scaffold_matches_contract_version(self):
         m = re.search(r"^contract_version:\s*(\S+)", (ROOT / "contract/CONTRACT.md").read_text(encoding="utf-8"), re.M)
