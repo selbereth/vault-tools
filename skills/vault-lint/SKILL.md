@@ -1,0 +1,16 @@
+---
+name: vault-lint
+description: Weekly health check of the vault over MCP. Reports layout, frontmatter and rollup problems. Does not fix anything.
+---
+
+Check the health of my vault: the `vault` MCP server, Basic Memory project `memory` (tools `mcp__claude_ai_vault__bm_*`; load with ToolSearch if deferred; always pass `project: "memory"`). Use `bm_find` (with frontmatter `filters` and `fields`), `bm_list` and `bm_read`. The local repo and `scripts/vault-lint.py` are the old layout: do not use them. If the vault cannot be reached, say so and stop.
+
+Layout: `projects/<p>/`, `archive/<p>/`, `info/`, `daily/`, `daily/weekly/`, root `README.md`, `todo.md`, `reminders.md`. Only hub notes have a `## Now`. Report:
+- every note in `projects/`, `archive/`, `info/` that does not have exactly one of `work`/`personal` in `tags`; notes in `projects/` and `archive/<p>/` without `project: <p>`;
+- every `projects/<p>/` missing `<p>.md`, `<p>-questions.md`, `<p>-todos.md` or `<p>-decisions.md`, or not listed exactly once in `projects/index.md` (and index lines with no folder); hubs without `## Now`;
+- every `archive/<p>/` without `done.md` having exactly 3 body lines, or with notes not `status: archived`;
+- daily notes before today without a `## Summary`; completed ISO weeks (Monday to Sunday) without `daily/weekly/YYYY-Www.md`;
+- missing `date`/`tags`/`status` frontmatter; notes over about 150 lines or 8 KB; notes nobody links to; stale `status: active` hubs;
+- any file still present at the retired root paths `index.md`, `decisions.md`, `questions.md`.
+
+A reference implementation of these checks is `skills/vault/weekly-review.py` in the migration deliverables; use it only if I give you its location. Report only: do not edit, move or delete anything. For each finding suggest the fix in one line (for example "split into hub + linked notes", "add `## Summary`") and ask which ones to apply.
