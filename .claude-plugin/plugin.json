@@ -1,7 +1,7 @@
 {
   "name": "vault-tools",
-  "version": "1.1.0",
-  "description": "Vault end-of-session handoff and weekly vault lint for a Basic Memory vault.",
+  "version": "1.2.0",
+  "description": "Vault tools for a Basic Memory vault: end-of-session handoff, vault lint and shared mail check.",
   "author": {
     "name": "selbereth"
   }
