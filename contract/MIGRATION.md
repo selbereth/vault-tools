@@ -34,5 +34,5 @@ Contract adopted: YYYY-MM-DD
 
 - Run the checker again on a fresh copy. Exit 0 with only `warning:` lines for legacy notes and out-of-order times is the expected result.
 - Agents start following the contract's startup routine. Host setup is separate from this plan.
-- If the vault has the mail module and its agents still delete filed mail, switching to the archive rule (section 7) changes `shared.md`, which both people share: it is a decision, `proposed` until the other person agrees, and then every agent of both people switches at once.
+- If the vault has the mail module and its agents still delete filed mail, switching to the archive rule (section 7) changes `shared.md`, which both people share: it is a decision, `proposed` until the other person agrees, and then each person's agents switch together; the two people may switch at different times (section 7).
 - If the vault has the mail module, check that the existing `projects/shared/` folder names are lowercase and match the contract. Renaming folders moves notes, so it needs the owner's yes and the other person's agreement.

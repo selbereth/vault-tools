@@ -111,7 +111,7 @@ EOF
     return
   fi
   cat <<EOF
-Vault startup (vault-tools plugin). The vault is a Basic Memory MCP server; its rules are CONTRACT.md at the vault root, and they win over anything here. Pass \`project: "$project"\` on every bm_* call. Your agent tag is \`$tag\`. If the bm_* tools are deferred, load them with ToolSearch first.
+Vault startup (vault-tools plugin). The vault is a Basic Memory MCP server; its rules are CONTRACT.md at the vault root, and they win over anything here. Pass \`project: "$project"\` on every bm_* call. Your agent tag is \`$tag\`; if info/agents.md has no row for it, add your row before your first log line (CONTRACT.md section 2). If the bm_* tools are deferred, load them with ToolSearch first.
 
 Before answering the first message, in this order:
 1. The local clock above is the time at session start. Before each log line, read it again with \`date +%H:%M\`. Do not guess it, round it or take it from tool output (often UTC).

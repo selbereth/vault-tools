@@ -1,7 +1,7 @@
 {
   "name": "vault-tools",
   "version": "2.0.0",
-  "description": "Vault tools for a Basic Memory vault that follows the vault contract: end-of-session handoff, vault lint, shared mail check, opt-in startup and daily-log hooks, and a read-only vault-reader subagent.",
+  "description": "Vault tools for a Basic Memory vault that follows the vault contract: end-of-session handoff, vault lint, shared mail check, opt-in startup, reminder and daily-log write-guard hooks, and a read-only vault-reader subagent.",
   "author": {
     "name": "selbereth"
   },
@@ -9,7 +9,7 @@
     "vault_project": {
       "type": "string",
       "title": "Vault project",
-      "description": "Basic Memory project name of the vault (the vault README states it, usually memory). Leave empty to keep the hooks off.",
+      "description": "Basic Memory project name of the vault (the vault README states it, usually memory). The skills use project memory for now, so set memory. Leave empty to keep the hooks off.",
       "required": false
     }
   }

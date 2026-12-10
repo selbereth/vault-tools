@@ -78,4 +78,4 @@ Rotating the token: UNVERIFIED how to edit a custom connector's credential. Ask 
 
 ## Muse Code is a different host
 
-Muse Code, Meta's terminal coding agent, is a separate product with a documented config file (`~/.config/muse/settings.json`, an `mcp_servers` block with `streamable_http` and headers, `${VAR}` interpolation for the token), skills and a `SessionStart` hook (https://dev.meta.ai/docs/muse-code/configuration, https://dev.meta.ai/docs/muse-code/extending). It could get a scripted installer like Claude Code's. This checklist does not cover it. UNTESTED.
+Muse Code, Meta's terminal coding agent, is a separate product with a documented config file (`~/.config/muse/settings.json`, an `mcp_servers` block with `streamable_http` and headers, `${VAR}` interpolation for the token), skills and a `SessionStart` hook (https://dev.meta.ai/docs/muse-code/configuration, https://dev.meta.ai/docs/muse-code/extending). This checklist does not cover it. UNTESTED.
