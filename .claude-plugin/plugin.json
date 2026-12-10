@@ -1,0 +1,8 @@
+{
+  "name": "vault-handoff",
+  "version": "1.0.0",
+  "description": "End-of-session handoff to a Basic Memory vault: daily log, project status, questions, todos and decisions.",
+  "author": {
+    "name": "selbereth"
+  }
+}
