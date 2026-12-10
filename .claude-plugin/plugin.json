@@ -1,6 +1,6 @@
 {
   "name": "vault-tools",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Vault tools for a Basic Memory vault that follows the vault contract: end-of-session handoff, vault lint, shared mail check, opt-in startup, reminder and daily-log write-guard hooks, and a read-only vault-reader subagent.",
   "author": {
     "name": "selbereth"

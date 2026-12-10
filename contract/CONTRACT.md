@@ -1,7 +1,7 @@
 ---
 title: CONTRACT
 type: note
-contract_version: 1.0.0
+contract_version: 1.1.0
 ---
 
 # Vault contract
@@ -25,7 +25,7 @@ Basic Memory stores notes, not folders: a folder exists only once a note is in i
 | `projects/index.md` | yes | Open projects, one line each. |
 | `info/agents.md` | yes | Agent registry (section 2). |
 | `templates/daily.md` | yes | Template for daily notes. |
-| `projects/<p>/<p>.md` | per project | Project hub: short summary and `## Now` (status, next step). |
+| `projects/<p>/<p>.md` | per project | Project hub: short summary and `## Now`, the current state (section 3). |
 | `projects/<p>/<p>-questions.md` | no | `## For me`, `## Waiting on others`. Create only when non-empty. |
 | `projects/<p>/<p>-todos.md` | no | Agent and owner todos for the project. Create only when non-empty. |
 | `projects/<p>/<p>-decisions.md` | no | One line each: `- YYYY-MM-DD decision, why, rejected:`. Create only when non-empty. |
@@ -129,6 +129,22 @@ In `daily/YYYY-MM-DD.md`, at the end of `## Log`, one line per action:
 
 `projects/index.md`: one line each, `- [[<p>]]: what it is. Status, last active YYYY-MM-DD. Next: step`.
 
+### Project hub
+
+`projects/<p>/<p>.md` is a short summary followed by `## Now`, the project's current state:
+
+```
+## Now
+- Status (YYYY-MM-DD): the state in a few words, with links
+- Next: the next step
+```
+
+- Exactly one `- Status (YYYY-MM-DD):` line, dated the day the state was last updated, and one `- Next:` line. Optional lines: what the project is waiting on, handoffs to other agents (section 3, todo.md), links to the project's other notes.
+- `## Now` is the current state only, about 8 lines at most. Rewrite it in place (read it, then edit with the checksum) and remove what no longer holds. Never add dated paragraphs to it.
+- History goes in the daily log, decisions in `<p>-decisions.md`. An open item that leaves `## Now` moves to `<p>-todos.md` or `<p>-questions.md`; it never just disappears.
+- Link, don't copy: a line gives the state in a few words and links the note that owns the details (`[[note#section]]`). It does not copy file names, paths, hashes or test results from that note. When the state changes, edit the owning note first, then the hub line.
+- When work changes a project's state, update `## Now` (and its Status date) and the project's index line (`last active`) in the same session.
+
 ## 4. Startup routine
 
 At the start of every session, in this order:
@@ -151,7 +167,7 @@ If the vault cannot be reached, say so in the first reply. Never guess what is i
 - Log each action in today's daily note (section 3), at the time you do it. Any agent that does work on a day it has not yet logged must log it that day.
 - Questions for the owner go in `todo.md`. Do not guess.
 - Only the owner declares a project done. Then, after asking, move the folder to `archive/` and add a 3-line `done.md`.
-- Each fact lives in one place. The vault holds project status, decisions, todos and the daily log. An agent's own memory holds machine-specific facts and how-to-work feedback.
+- Each fact lives in one place; elsewhere, link to it instead of copying it. The vault holds project status, decisions, todos and the daily log. An agent's own memory holds machine-specific facts and how-to-work feedback.
 
 ## 6. Forbidden
 
@@ -190,4 +206,4 @@ When on, `projects/shared/shared.md` states the rules below, and the vault has `
 
 `contract_version` is a plain `X.Y.Z` version (semver without a pre-release or build suffix). A change that breaks a conforming vault is a major bump, an added rule or file is minor, wording is patch. The README of a vault names the version it follows with exactly one line `Contract version: X.Y.Z`, the date it adopted the contract with one line `Contract adopted: YYYY-MM-DD`, and the owner's time zone with one line `- Time zone: <IANA zone>` (for example `- Time zone: Europe/Berlin`).
 
-`tools/vault_conform.py` checks a vault against this contract. It checks: the required files; the README lines (contract version, adoption date, project name, time zone); that the vault's `CONTRACT.md` body matches the contract of the same version when the checker has it; the registry table; tags; log lines (format, tag, the required `; open:`), time order (a warning), that no log time in today's note is later than the checker's clock and no note dated after today has log lines, that `## Log` is the last section and holds only log lines, and that every daily note from the 14 days before the checker's today that has log lines has a written `## Summary` (older ones are a warning); weekly note names; `todo.md` sections and lines; the reminders table; project index lines; and, with `--mail`, `shared.md` and mail note names in the inboxes and in each `mail-archive/`. It does not check content, note size, startup behaviour or anything outside these formats. A vault whose contract major version differs from the checker's is reported as a failure; a newer minor version is a warning.
+`tools/vault_conform.py` checks a vault against this contract. It checks: the required files; the README lines (contract version, adoption date, project name, time zone); that the vault's `CONTRACT.md` body matches the contract of the same version when the checker has it; the registry table; tags; log lines (format, tag, the required `; open:`), time order (a warning), that no log time in today's note is later than the checker's clock and no note dated after today has log lines, that `## Log` is the last section and holds only log lines, and that every daily note from the 14 days before the checker's today that has log lines has a written `## Summary` (older ones are a warning); weekly note names; `todo.md` sections and lines; the reminders table; project index lines; as warnings, project hubs (more than one `Status (` line in `## Now`, a `## Now` line that starts with a date later than its Status date, and an index `last active` earlier than the hub's Status date); and, with `--mail`, `shared.md` and mail note names in the inboxes and in each `mail-archive/`. It does not check content, note size, startup behaviour or anything outside these formats. A vault whose contract major version differs from the checker's is reported as a failure; a newer minor version is a warning.

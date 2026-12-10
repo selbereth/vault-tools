@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 # Contract version whose rules this checker implements.
-CHECKER_VERSION = "1.0.0"
+CHECKER_VERSION = "1.1.0"
 CONTRACT_SOURCE = Path(__file__).resolve().parent.parent / "contract" / "CONTRACT.md"
 
 SEMVER = r"\d+\.\d+\.\d+"
@@ -32,6 +32,9 @@ MAIL_NOTE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-(?:[01]\d|2[0-3])[0-5]\d-\S+\.md$
 DUE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?: %s)?$" % TIME)
 INDEX_RE = re.compile(r"^- \[\[[^\]]+\]\]: \S.*$")
 SEPARATOR_CELL_RE = re.compile(r"^:?-+:?$")
+INDEX_HUB_RE = re.compile(r"^- \[\[([^\]|#]+)[^\]]*\]\]:.*\blast active (\d{4}-\d{2}-\d{2})")
+STATUS_RE = re.compile(r"^- Status \((\d{4}-\d{2}-\d{2})[^)]*\)")
+DATED_LINE_RE = re.compile(r"^- (?:On )?(\d{4}-\d{2}-\d{2})(?!\d)")
 
 SUMMARY_WINDOW_DAYS = 14  # CONTRACT.md section 4, step 8: roll-ups cover the last 14 days
 
@@ -340,6 +343,59 @@ def check_reminders(text, report):
             report.problem("%s:%d: Reminder must not be empty" % (rel, n))
 
 
+def check_hubs(vault, index_text, today, report):
+    """Warnings for project hubs (CONTRACT.md section 3, Project hub): more than one
+    Status line in '## Now', a '## Now' line that starts with a date later than the
+    Status date (a dated paragraph added instead of a rewrite), and an index
+    'last active' earlier than the hub's Status date.
+    """
+    last_active = {}
+    for line in (index_text or "").splitlines():
+        m = INDEX_HUB_RE.match(line)
+        if m and valid_date(m.group(2)):
+            last_active[m.group(1).strip().split("/")[-1]] = m.group(2)
+    projects = vault / "projects"
+    if not projects.is_dir():
+        return
+    for folder in sorted(p for p in projects.iterdir() if p.is_dir() and p.name != "shared"):
+        hub = folder / ("%s.md" % folder.name)
+        if not hub.is_file():
+            continue
+        rel = "projects/%s/%s.md" % (folder.name, folder.name)
+        text = read(hub, rel, report)
+        if text is None:
+            continue
+        in_now = False
+        statuses = []  # (line number, date)
+        dated = []  # (line number, date) of lines that start with a date
+        for n, line in enumerate(text.splitlines(), 1):
+            if line.startswith("#"):
+                in_now = line.strip() == "## Now"
+                continue
+            if not in_now:
+                continue
+            m = STATUS_RE.match(line)
+            if m and valid_date(m.group(1)):
+                statuses.append((n, m.group(1)))
+            m = DATED_LINE_RE.match(line)
+            if m and valid_date(m.group(1)):
+                dated.append((n, m.group(1)))
+        if len(statuses) > 1:
+            report.warn("warning: %s: %d 'Status (' lines in '## Now' (lines %s); keep one and rewrite it"
+                        % (rel, len(statuses), ", ".join(str(n) for n, _ in statuses)))
+        if not statuses:
+            continue
+        status = max(d for _, d in statuses)
+        for n, d in dated:
+            if d > status:
+                report.warn("warning: %s:%d: '## Now' line dated %s, later than its Status date %s; "
+                            "rewrite the Status line instead" % (rel, n, d, status))
+        active = last_active.get(folder.name)
+        if active and active < status:
+            report.warn("warning: projects/index.md: %s last active %s, earlier than its hub's Status date %s"
+                        % (folder.name, active, status))
+
+
 def check(vault, mail=False, today=None, now_time=None):
     """Return (problems, warnings).
 
@@ -383,13 +439,16 @@ def check(vault, mail=False, today=None, now_time=None):
         if text is not None:
             check_reminders(text, report)
 
+    index_text = None
     if (vault / "projects/index.md").is_file():
-        text = read(vault / "projects/index.md", "projects/index.md", report)
+        text = index_text = read(vault / "projects/index.md", "projects/index.md", report)
         if text is not None:
             for n, line in enumerate(text.splitlines(), 1):
                 if line.startswith("- ") and not INDEX_RE.match(line):
                     report.problem("projects/index.md:%d: expected '- [[<p>]]: what it is. Status, "
                                    "last active YYYY-MM-DD. Next: step'" % n)
+
+    check_hubs(vault, index_text, today, report)
 
     daily = vault / "daily"
     if daily.is_dir():
