@@ -33,8 +33,8 @@ DUE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?: %s)?$" % TIME)
 INDEX_RE = re.compile(r"^- \[\[[^\]]+\]\]: \S.*$")
 SEPARATOR_CELL_RE = re.compile(r"^:?-+:?$")
 INDEX_HUB_RE = re.compile(r"^- \[\[([^\]|#]+)[^\]]*\]\]:.*\blast active (\d{4}-\d{2}-\d{2})")
-STATUS_RE = re.compile(r"^- Status \((\d{4}-\d{2}-\d{2})\)")
-DATE_RE = re.compile(r"(?<!\d)(\d{4}-\d{2}-\d{2})(?!\d)")
+STATUS_RE = re.compile(r"^- Status \((\d{4}-\d{2}-\d{2})[^)]*\)")
+DATED_LINE_RE = re.compile(r"^- (?:On )?(\d{4}-\d{2}-\d{2})(?!\d)")
 
 SUMMARY_WINDOW_DAYS = 14  # CONTRACT.md section 4, step 8: roll-ups cover the last 14 days
 
@@ -345,9 +345,9 @@ def check_reminders(text, report):
 
 def check_hubs(vault, index_text, today, report):
     """Warnings for project hubs (CONTRACT.md section 3, Project hub): more than one
-    Status line in '## Now', a date in '## Now' later than its Status date, and an
-    index 'last active' earlier than the newest date in '## Now'. Dates after today
-    are plans, not state, and are ignored.
+    Status line in '## Now', a '## Now' line that starts with a date later than the
+    Status date (a dated paragraph added instead of a rewrite), and an index
+    'last active' earlier than the hub's Status date.
     """
     last_active = {}
     for line in (index_text or "").splitlines():
@@ -367,7 +367,7 @@ def check_hubs(vault, index_text, today, report):
             continue
         in_now = False
         statuses = []  # (line number, date)
-        newest = None
+        dated = []  # (line number, date) of lines that start with a date
         for n, line in enumerate(text.splitlines(), 1):
             if line.startswith("#"):
                 in_now = line.strip() == "## Now"
@@ -375,21 +375,25 @@ def check_hubs(vault, index_text, today, report):
             if not in_now:
                 continue
             m = STATUS_RE.match(line)
-            if m:
+            if m and valid_date(m.group(1)):
                 statuses.append((n, m.group(1)))
-            for d in DATE_RE.findall(line):
-                if valid_date(d) and d <= today and (newest is None or d > newest):
-                    newest = d
+            m = DATED_LINE_RE.match(line)
+            if m and valid_date(m.group(1)):
+                dated.append((n, m.group(1)))
         if len(statuses) > 1:
             report.warn("warning: %s: %d 'Status (' lines in '## Now' (lines %s); keep one and rewrite it"
                         % (rel, len(statuses), ", ".join(str(n) for n, _ in statuses)))
-        if statuses and newest and newest > max(d for _, d in statuses):
-            report.warn("warning: %s: '## Now' mentions %s, later than its Status date %s"
-                        % (rel, newest, max(d for _, d in statuses)))
+        if not statuses:
+            continue
+        status = max(d for _, d in statuses)
+        for n, d in dated:
+            if d > status:
+                report.warn("warning: %s:%d: '## Now' line dated %s, later than its Status date %s; "
+                            "rewrite the Status line instead" % (rel, n, d, status))
         active = last_active.get(folder.name)
-        if active and newest and active < newest:
-            report.warn("warning: projects/index.md: %s last active %s, but its hub '## Now' mentions %s"
-                        % (folder.name, active, newest))
+        if active and active < status:
+            report.warn("warning: projects/index.md: %s last active %s, earlier than its hub's Status date %s"
+                        % (folder.name, active, status))
 
 
 def check(vault, mail=False, today=None, now_time=None):

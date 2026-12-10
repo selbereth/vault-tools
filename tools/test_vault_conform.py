@@ -443,18 +443,23 @@ class ConformTest(unittest.TestCase):
         self.hub("- Status (2026-12-05): old\n- 2026-12-08: something happened\n- Next: ship\n")
         w = self.hub_warns()
         self.assertEqual(len(w), 1)
-        self.assertIn("mentions 2026-12-08, later than its Status date 2026-12-05", w[0])
+        self.assertIn("dated 2026-12-08, later than its Status date 2026-12-05", w[0])
 
     def test_hub_index_last_active_stale_warns(self):
         self.stamp()
         self.hub("- Status (2026-12-08): works\n- Next: ship\n", last_active="2026-12-01")
         w = self.hub_warns()
         self.assertEqual(len(w), 1)
-        self.assertIn("demo-app last active 2026-12-01", w[0])
+        self.assertIn("demo-app last active 2026-12-01, earlier than its hub's Status date 2026-12-08", w[0])
+
+    def test_hub_dates_inside_text_and_status_suffix_ok(self):
+        self.stamp()
+        self.hub("- Status (2026-12-01, paused): clean (checked 2026-12-08)\n- Next: ship\n", last_active="2026-12-01")
+        self.assertEqual(self.hub_warns(), [])
 
     def test_hub_future_dates_and_shared_ignored(self):
         self.stamp()
-        self.hub("- Status (2026-12-08): works\n- Next: release on 2026-12-30\n")
+        self.hub("- Status (2026-12-08): works\n- Next: release on 2026-12-30\n- 2026-12-05: older dated line\n")
         self.write("projects/shared/shared.md", "# Shared\n\n## Now\n- Status (2026-01-01): a\n- Status (2026-01-02): b\n")
         self.assertEqual(self.hub_warns(), [])
 
