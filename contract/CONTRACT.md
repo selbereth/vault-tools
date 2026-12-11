@@ -171,7 +171,7 @@ Vault news that is not the answer to the owner's request goes in one block of it
 
 - It holds due `open` reminders, mail received in this session (section 7) and vault items the owner must act on (for example "mark this reminder done"). Nothing about the current request goes in it.
 - Put it before the answer: at the top of the reply, or, when the reply ends with a closing answer section (for example a "Final answer" banner), immediately before that section.
-- Always write the closing line, so the block has a clear end however the reply goes on.
+- Write the closing line, so the block has a clear end however the reply goes on. The one exception: when a closing answer section's banner follows the block immediately, that banner ends it and the closing line may be left out.
 - In the first reply of a session with nothing due and no mail, the block is the single line `==== Mail & reminders: none due ====`. Later replies with nothing to report leave it out.
 
 If the vault cannot be reached, say so in the first reply. Never guess what is in it.
