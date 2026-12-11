@@ -35,7 +35,7 @@ claude.ai has no hooks and no documented CLI or API for adding connectors or set
      - macOS: `sed -n '/^You work with a shared vault/,$p' hosts/claude-ai/project-instructions.md | pbcopy`
    - Global alternative: Settings > "Your Claude" (or "Account" in older layouts) > Instructions applies to every chat on the account. Use it only if you want startup in every chat. Source: https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features
 5. **Turn the connector on for chats.** In a new chat inside the project, select "+" in the message box, find the vault connector under Connectors (or Plugins), and check that its toggle is on. Whether a new custom connector is on by default is UNVERIFIED. Settings > Capabilities > "Connectors in new chats" sets when tool definitions are loaded: "Only when a chat needs them" (Claude searches for a tool when a request calls for it) or "At the start of every chat" (in some chats Claude can use a tool without searching first; in others it still searches). Which option is the default is not named in the docs (UNVERIFIED). Neither option guarantees the vault tools are loaded before startup, so the instructions tell the agent to search for them by connector name. In a chat, "+" > Tool access overrides the setting for that chat. Source: https://claude.com/docs/connectors/getting-started.md
-6. **Start a session.** Send any first message (for example `start`). claude.ai has no session-start event; the routine runs when the model handles the first message because the instructions tell it to. If the agent has no time tool, its first reply asks you for the date and time, and the reminder status comes at the top of its next reply.
+6. **Start a session.** Send any first message (for example `start`). claude.ai has no session-start event; the routine runs when the model handles the first message because the instructions tell it to. If the agent has no time tool, its first reply asks you for the date and time, and the Mail & reminders block comes in its next reply.
 7. **Run the acceptance test** (next section).
 
 ## Acceptance test
@@ -43,7 +43,7 @@ claude.ai has no hooks and no documented CLI or API for adding connectors or set
 Follow [../ACCEPTANCE.md](../ACCEPTANCE.md) in a fresh chat inside the project. claude.ai specifics only:
 
 - "Fresh session" means a new chat inside the project that holds the instructions.
-- If the agent does not know the local time to the minute, its first reply may be only that question; the reminder status then comes at the top of its next reply, and that counts for check 1.
+- If the agent does not know the local time to the minute, its first reply may be only that question; the Mail & reminders block then comes in its next reply, and that counts for check 1.
 - For check 3 the tag is `claude-chat`. With no time tool, the agent asks you for the time right before the append, and the line says `(time from owner)`. Check the line ends with `; open: none` and is the last line of `## Log`.
 
 ## Where the token lives

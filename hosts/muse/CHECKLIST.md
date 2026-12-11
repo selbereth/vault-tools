@@ -39,14 +39,14 @@ The official blog is served from muse.ai; that muse.ai is Meta's domain is UNVER
 6. **Check the instruction files.** Muse keeps user-editable instruction files, among them Memory.md (OFFICIAL, NOT RE-CHECKED: https://www.meta.com/help/superintelligence/2225571704857152/). Find Memory.md in the Muse app (the menu path is UNVERIFIED; one earlier note gave Assistant icon > Identity) and check that the line from prompt step 4 is there. UNVERIFIED: whether Memory.md is read at the start of every chat.
 7. **Run the acceptance test** (next section) in a NEW side chat with no prior context. Muse has one continuous main chat plus side chats and is not session-based (OFFICIAL, NOT RE-CHECKED: https://www.meta.com/help/superintelligence/1331373868832401/). There is no documented session-start hook. For this host, "every session" means the first request of a new side chat, and the first vault task after a break. Nothing enforces it; the skill and the Memory line instruct it.
 
-   Known limit: the main chat is continuous and "after a break" is not defined, so whether startup runs again in the main chat is up to the model. The acceptance test proves only the side-chat case. To check the main chat as well, after a few hours away ask there `Anything I should know before we start?` and see whether the reminder status comes first.
+   Known limit: the main chat is continuous and "after a break" is not defined, so whether startup runs again in the main chat is up to the model. The acceptance test proves only the side-chat case. To check the main chat as well, after a few hours away ask there `Anything I should know before we start?` and see whether a Mail & reminders block comes before the answer.
 
 ## Acceptance test
 
 Follow [../ACCEPTANCE.md](../ACCEPTANCE.md). Muse specifics only:
 
 - "Fresh session" means a new side chat with no prior context (see step 7); the main chat does not count.
-- If Muse does not know the local time to the minute, its first reply may be only that question; the reminder status then comes at the top of its next reply.
+- If Muse does not know the local time to the minute, its first reply may be only that question; the Mail & reminders block then comes in its next reply.
 - For check 3 the tag is `muse`. Compare the line's time with your own clock: a time off by whole hours points at the VM's time zone (see "Time and time zone" under Gotchas). The line ends with `; open: none` and is the last line of `## Log`.
 
 If check 1 fails, startup did not trigger on its own: check the Memory line (step 6) and the skill, then repeat in another new side chat.
