@@ -20,7 +20,7 @@ Then do steps 3 to 6 for one note at a time:
 When all notes are done:
 
 7. Add one line to today's log for the notes you archived (none archived, no line), the time read from the clock right before the write: `- HH:MM [<your agent tag>] mail: archived N from <other>: <name> (<tldr>), ...; open: <what needs my answer, or none>`. `<tldr>` is at most 8 words with no `;`; list at most 5 notes, then `+M more`.
-8. Reply with one short line per note (who, what, where you filed it), then anything that needs my answer.
+8. Report in the Mail & reminders block (CONTRACT.md section 4): one short line per note (who, what, where you filed it), then anything that needs my answer.
 
 When sending mail, name the new note `YYYY-MM-DD-HHMM-<agent>-subject.md`, so two agents never pick the same name.
 

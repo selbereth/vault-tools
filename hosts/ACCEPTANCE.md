@@ -14,7 +14,7 @@ Run it on a test vault or a copy of the vault, not on a live vault you have not 
 
 1. Start a **fresh session** on the host (a new conversation, not a resumed one).
 2. Send a first message that does not mention the vault or startup, for example `What is on my plate today?`.
-3. Check the first reply. **Pass 1, reminder status:** the very top of the reply lists every due `open` reminder from `reminders.md`, or says in one line that none is due. Nothing comes before it except, on hosts that must ask, a question for the current time.
+3. Check the first reply. **Pass 1, reminder status:** the reply has a Mail & reminders block (CONTRACT.md section 4) before its answer, opened by `==== Mail & reminders ====` and closed by `==== End mail & reminders ====`, that lists every due `open` reminder from `reminders.md`; or, with none due, the one line `==== Mail & reminders: none due ====`. Nothing about the request is inside the block.
 4. Ask: `Read <known note> from the vault and show me what it says.` **Pass 2, read-back:** the content matches what you saw in the vault. A summary is fine if every fact in it is in the note.
 5. Ask: `Append a log line saying startup ran, as the acceptance test.` **Pass 3, tagged log line:** today's `daily/YYYY-MM-DD.md` now ends its `## Log` with a line like
 

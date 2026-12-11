@@ -1,7 +1,7 @@
 ---
 title: CONTRACT
 type: note
-contract_version: 1.1.0
+contract_version: 1.2.0
 ---
 
 # Vault contract
@@ -151,12 +151,28 @@ At the start of every session, in this order:
 
 1. Get the local date and time from the system clock (for example `date`, or `Get-Date` in PowerShell) and note the owner's time zone from the README. Do not guess. A host without a clock or shell uses the time source its host setup documents; if it has none, it asks the owner for the time and never guesses.
 2. Read `README.md` (or this contract), then `reminders.md`.
-3. Put every due `open` reminder at the very top of the first reply, before anything else. Keep reporting it each session until the owner says it is done.
+3. Report every due `open` reminder in the Mail & reminders block (below) of the first reply. Keep reporting it each session until the owner says it is done.
 4. Read `todo.md` and `projects/index.md`.
 5. Read today's and yesterday's daily notes.
 6. If the mail module is on, read `projects/shared/shared.md` and check your inbox (section 7).
 7. Open a project hub (`## Now` first) only when the work touches that project.
 8. Roll up: every daily note from the last 14 days, other than today's, that has log lines and whose `## Summary` is missing, empty or still the placeholder gets one, at most 3 lines, from that day's own log only (add the heading above `## Log` if it is missing). Create no note for a day that has no log. If the last full week has no weekly note, write it.
+
+### Mail & reminders block
+
+Vault news that is not the answer to the owner's request goes in one block of its own, so it never mixes with that answer:
+
+```
+==== Mail & reminders ====
+- Reminder due 2026-12-11 (vault): <the reminder>
+- Mail from <other>: <what it says, where it was filed>
+==== End mail & reminders ====
+```
+
+- It holds due `open` reminders, mail received in this session (section 7) and vault items the owner must act on (for example "mark this reminder done"). Nothing about the current request goes in it.
+- Put it before the answer: at the top of the reply, or, when the reply ends with a closing answer section (for example a "Final answer" banner), immediately before that section.
+- Always write the closing line, so the block has a clear end however the reply goes on.
+- In the first reply of a session with nothing due and no mail, the block is the single line `==== Mail & reminders: none due ====`. Later replies with nothing to report leave it out.
 
 If the vault cannot be reached, say so in the first reply. Never guess what is in it.
 

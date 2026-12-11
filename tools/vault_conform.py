@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 # Contract version whose rules this checker implements.
-CHECKER_VERSION = "1.1.0"
+CHECKER_VERSION = "1.2.0"
 CONTRACT_SOURCE = Path(__file__).resolve().parent.parent / "contract" / "CONTRACT.md"
 
 SEMVER = r"\d+\.\d+\.\d+"

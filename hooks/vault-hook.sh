@@ -100,7 +100,7 @@ session_start() {
   clock_line
   if [ "$source" = resume ] || [ "$source" = fork ]; then
     cat <<EOF
-Vault (resumed session): time may have passed since this session last ran. Before answering, get the real time with \`date\`, re-read reminders.md and today's daily note (daily/YYYY-MM-DD.md) in the vault (Basic Memory project \`$project\`), and put every due open reminder at the very top of your reply (or one line saying none is due). If the date changed, also do the roll-ups in CONTRACT.md section 4. Keep following CONTRACT.md; your agent tag is \`$tag\`. If the vault cannot be reached, say so.
+Vault (resumed session): time may have passed since this session last ran. Before answering, get the real time with \`date\`, re-read reminders.md and today's daily note (daily/YYYY-MM-DD.md) in the vault (Basic Memory project \`$project\`), and report every due open reminder in the Mail & reminders block (CONTRACT.md section 4), or its one-line none-due form. If the date changed, also do the roll-ups in CONTRACT.md section 4. Keep following CONTRACT.md; your agent tag is \`$tag\`. If the vault cannot be reached, say so.
 EOF
     return
   fi
@@ -116,7 +116,7 @@ Vault startup (vault-tools plugin). The vault is a Basic Memory MCP server; its 
 Before answering the first message, in this order:
 1. The local clock above is the time at session start. Before each log line, read it again with \`date +%H:%M\`. Do not guess it, round it or take it from tool output (often UTC).
 2. Read README.md, then CONTRACT.md (the rules), then reminders.md.
-3. Put every due open reminder at the very top of your first reply (or one line saying none is due).
+3. Report every due open reminder, and any mail, in the Mail & reminders block of your first reply (CONTRACT.md section 4; with nothing due, the one line \`==== Mail & reminders: none due ====\`).
 4. Read todo.md and projects/index.md.
 5. Read today's and yesterday's daily notes (paths above).
 6. If the README says the mail module is on, read projects/shared/shared.md and check your inbox.
