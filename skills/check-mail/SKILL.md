@@ -29,7 +29,7 @@ Then do steps 3 to 6 for one note at a time:
 
 When all notes are done:
 
-7. Add one line to today's log (`write` with `append: true`; create a missing note from `templates/daily.md` first) for the notes you archived (none archived, no line), the time read from the clock right before the write: `- HH:MM [<your agent tag>] mail: archived N from <other>: <name> (<tldr>), ...; open: <what needs my answer, or none>`. `<tldr>` is at most 8 words with no `;`; list at most 5 notes, then `+M more`.
+7. Add one line to today's log (`write` with `append: true`; create a missing note from `templates/daily.md` first) for the notes you archived (none archived and no claim failed, no line), the time read from the clock right before the write: `- HH:MM [<your agent tag>] mail: archived N from <other>: <name> (<tldr>), ...; open: <what needs my answer, or none>`. `<tldr>` is at most 8 words with no `;`; list at most 5 notes, then `+M more`. A failed claim goes after `open:` as `claim failed: <name>`; with nothing archived the line is `- HH:MM [<your agent tag>] mail: archived 0 from <other>; open: claim failed: <name>`.
 8. Report in the Mail & reminders block (CONTRACT.md section 4): one short line per note (who, what, where you filed it), then anything that needs my answer.
 
 When sending mail, `write` a new note in `projects/shared/to-<other>/` under my root, named `YYYY-MM-DD-HHMM-<agent>-subject.md`, so two agents never pick the same name.

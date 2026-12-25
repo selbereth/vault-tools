@@ -15,13 +15,6 @@
           { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/vault-hook.sh\" pre-write", "timeout": 10 }
         ]
       }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/vault-hook.sh\" stop" }
-        ]
-      }
     ]
   }
 }

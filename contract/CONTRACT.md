@@ -1,7 +1,7 @@
 ---
 title: CONTRACT
 type: note
-contract_version: 1.4.0
+contract_version: 1.5.0
 ---
 
 # Vault contract
@@ -78,7 +78,7 @@ In `daily/YYYY-MM-DD.md`, at the end of `## Log`, log lines as section 4 (Tiers)
 - `## Log` is the last section of the note. New lines go only at its end, with the server's append operation (`write` with `append: true`). The appended text is exactly the new line or lines, with no leading blank line. Never insert a line under the heading or between earlier lines (no `edit` inside `## Log`), and never reorder.
 - Logs are append-only. Never rewrite, reorder or delete earlier lines, including to fix an old format or an out-of-order time.
 - After appending, read the end of the note back. Check that the new line has the format above and that its time is not earlier than the line before it. If something is wrong, append a correcting line (for example `- HH:MM [<agent>] correction: the line above should read 14:05; open: none`); do not edit the wrong line.
-- A mail run (section 7) logs one line for the notes this agent archived in it: `- HH:MM [<agent>] mail: archived N from <other>: <name> (<tldr>), <name> (<tldr>); open: none`. `<name>` is the filename without `.md`. `<tldr>` is at most 8 words, has no `;` and is never a secret. List at most 5 notes, then `+M more`. Notes another agent claimed are not listed. If nothing was archived, no line is needed.
+- A mail run (section 7) logs one line for the notes this agent archived in it: `- HH:MM [<agent>] mail: archived N from <other>: <name> (<tldr>), <name> (<tldr>); open: none`. `<name>` is the filename without `.md`. `<tldr>` is at most 8 words, has no `;` and is never a secret. List at most 5 notes, then `+M more`. Notes another agent claimed are not listed. If nothing was archived and no claim failed, no line is needed. A failed claim goes after `open:` as `claim failed: <name>`; with nothing archived the line is `- HH:MM [<agent>] mail: archived 0 from <other>; open: claim failed: <name>`.
 - Create the day's note from `templates/daily.md` if it is missing. The write that creates it holds no log lines and ends with the `## Log` heading line (no blank line after it); append the lines afterwards. Appending to a missing note creates it without the template, so read it first.
 - Legacy notes: the README records `Contract adopted: YYYY-MM-DD`. The formats in this section apply to daily notes dated on or after that day. Older notes are left as they are; a checker reports their deviations as warnings, never as failures.
 
@@ -145,7 +145,7 @@ In `daily/YYYY-MM-DD.md`, at the end of `## Log`, log lines as section 4 (Tiers)
 - `## Now` is the current state only, about 8 lines at most. Rewrite it in place (read it, then `edit` with the checksum) and remove what no longer holds. Never add dated paragraphs to it.
 - History goes in the daily log, decisions in `<p>-decisions.md`. An open item that leaves `## Now` moves to `<p>-todos.md` or `<p>-questions.md`; it never just disappears.
 - Link, don't copy: a line gives the state in a few words and links the note that owns the details (`[[note#section]]`). It does not copy file names, paths, hashes or test results from that note. When the state changes, edit the owning note first, then the hub line.
-- When work changes a project's state, update `## Now` (and its Status date) and the project's index line (`last active`) in the same session.
+- When you update a project's state (section 4, Tiers, says when), change `## Now` (and its Status date) and the project's index line (`last active`) together, in the same session.
 
 ## 4. Startup routine
 
@@ -154,14 +154,23 @@ In `daily/YYYY-MM-DD.md`, at the end of `## Log`, log lines as section 4 (Tiers)
 Before answering each message, pick a tier. Do not announce it. When in doubt, take the higher one. A tier sets how much is read. For a follow-up, count what the conversation already holds and do not read it again.
 
 - **Full:** the answer depends on stored facts or past work: a named project, person or machine of the owner; "continue", "last time", "what did we decide"; an earlier attempt, failure or result that this conversation does not show; todos, reminders, mail, status or handoffs. A bare "continue" or "ok" as a first message is full, and so is "use the vault". Run steps 1 to 8.
-- **Light:** you will change a file or system, were asked to remember something, or have something to log (the owner states a decision or leaves something open), and need no history. Run steps 1 to 3 and 6, then read only what the task needs.
-- **None:** anything else, such as general knowledge, or explaining or rewriting text given in the message. Run steps 1 to 3 and 6 and make no other vault call; there is nothing to log.
+- **Light:** you will change a file or system, were asked to remember something, or have something to write (the owner states a decision or leaves something open), and need no history. Run steps 1 to 3 and 6, then read only what the task needs.
+- **None:** anything else, such as general knowledge, or explaining or rewriting text given in the message. Run steps 1 to 3 and 6 and make no other vault call; there is normally nothing to write.
 
 Steps 1 to 3 and 6 run on the first message of every session, in every tier. A later message that needs a higher tier runs the steps not yet run.
 
 Waiting mail is received in every tier: read this contract and follow section 7 in full, including its reads, moves, edits and log line. The limits of the tier do not apply to it.
 
-Logging, in every tier: one log line for each finished task that changed, decided or left something open, or is worth keeping, written the same day. Pure question and answer is not logged.
+Writing, in every tier: you decide what is worth writing to the vault, and most tasks need no write. Write only what a later session, another agent or the other person will need and cannot get from the files, the repository history or a note already there. Finishing a task, changing a file or answering a question is not by itself a reason, and an offer or a possible follow-up in chat is not an open item. This covers every write you start on your own: daily log, hub `## Now`, index line, todos, questions, decisions and info notes. When you log, write one line for the whole piece of work, not one per step, the same day. If the work stops to wait for someone, or changed a machine or service in a way no file or note shows, log it then, not at the end.
+
+Always written:
+
+- what the owner asks you to remember, log or remind them of, including a handoff they ask for;
+- a decision the owner states;
+- a handoff to another agent or person, and a question for the owner (`todo.md`) that you end a reply without an answer to, when the work depends on it or it must outlive this chat;
+- a correction to a hub `## Now`, index line or todo that your work made wrong, in the same session;
+- waiting mail, as section 7 says, its log line and any failed claim included;
+- the roll-ups of step 8 and your row in `info/agents.md` (section 2).
 
 A subagent runs no startup and writes no log line unless its task says so: the session that started it does both. A scheduled or background session that the owner started is a session like any other.
 
@@ -203,8 +212,8 @@ If the vault cannot be reached, say so in the first reply. Never guess what is i
 
 - Search before creating a note: `search` with 1 to 3 keywords, or `find`.
 - Read before changing a note, and pass the checksum as `expected_checksum` to `edit`, or to `write` when replacing a whole note. `write` without `append` or a checksum only creates a note. On `conflict`, read again and redo the change.
-- Log in today's daily note (section 3) as section 4 (Tiers) says: when a task is finished, and in any case that day.
-- Questions for the owner go in `todo.md`. Do not guess.
+- Log in today's daily note (section 3) only what section 4 (Tiers) calls for, the same day.
+- Questions for the owner go in `todo.md` when section 4 (Tiers) calls for it. Do not guess.
 - Only the owner declares a project done. Then, after asking, move the folder to `archive/` and add a 3-line `done.md`.
 - Each fact lives in one place; elsewhere, link to it instead of copying it. The vault holds project status, decisions, todos and the daily log. An agent's own memory holds machine-specific facts and how-to-work feedback.
 
@@ -235,7 +244,7 @@ When on, `projects/shared/shared.md` states the rules below, and the vault has `
   2. Claim it at `projects/shared/<you>/mail-archive/<same filename>` in your own vault. From your own inbox, `move` it there without `overwrite` (`move` takes no checksum, so read the archived copy and file from that). From `@<alias>/`, `write` its content unchanged to that path without `append` or a checksum, which is refused if the note exists, and leave the original. Every agent of one person uses this same destination, so normally only one claim succeeds.
   3. If the claim succeeds, the note is yours. File its content where it belongs and mark what you file `(mail <name>)`, where `<name>` is the filename without `.md`. Before filing into a note, read it: if the marker is already there, skip that note; otherwise edit it with the checksum from that read, and on a checksum conflict read it again and recheck the marker.
   4. If the claim fails, file nothing and leave the note: another agent has it, or the next check retries it. Do not retry in a loop and do not decide by the error. Put the failure after `open:` in your log line. Tell your own person only if the host blocked the claim or an earlier log line already records this note failing. Never fall back to delete.
-  5. After the run, log one line for the notes you archived (section 3).
+  5. After the run, log one line for the run (section 3).
 - The claim makes a double filing rare, not impossible: two agents can both win the claim at the same moment. A duplicate filed line is harmless; do not try to remove it.
 - Archived mail in `<you>/mail-archive/` is kept. Never edit, move or delete it unless the owner asks; this overrides "any note in your own folder".
 - Read mail only through the vault tools, never from the files on disk: a moved note can stay on disk for a while.

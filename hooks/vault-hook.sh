@@ -8,13 +8,11 @@
 #                  the log rules (CONTRACT.md section 3): not an append, a leading blank line, a bad
 #                  line format, or a time more than 3 minutes from the local clock. Daily notes are
 #                  daily/YYYY-MM-DD.md, with or without the user folder in front
-#   stop           Stop: if files were edited after the last vault write, ask once to update the vault
 #
 # Opt-in: every mode does nothing until the plugin option vault_hooks is true (the 2.x option
 # vault_project, when set, still counts), so installing or updating the plugin changes nothing
 # on its own.
-# Plugin options arrive as CLAUDE_PLUGIN_OPTION_<KEY>. State goes in CLAUDE_PLUGIN_DATA; without
-# it, stop does nothing (no shared /tmp fallback).
+# Plugin options arrive as CLAUDE_PLUGIN_OPTION_<KEY>.
 # VAULT_TOOLS_CHILD=1 marks a headless daily-log run (this plugin starts none). Only pre-write
 # runs there, in a strict form: it denies every write/edit except an append to
 # daily/<today>.md whose lines pass the checks. The other modes do nothing there.
@@ -26,7 +24,7 @@ input=$(cat)
 child=${VAULT_TOOLS_CHILD:-}
 # The headless daily-log run gets only the write guard, in its strict form.
 [ -z "$child" ] || [ "$mode" = pre-write ] || exit 0
-# Opt-in gate: without the option, SessionStart, Stop and the write guard do nothing (the guard
+# Opt-in gate: without the option, SessionStart and the write guard do nothing (the guard
 # still runs in the headless daily-log run).
 enabled=
 case ${CLAUDE_PLUGIN_OPTION_VAULT_HOOKS:-} in true|True|TRUE|1|yes|on) enabled=1 ;; esac
@@ -80,11 +78,6 @@ json_get() {
 }
 
 tag=claude-code
-state_dir=${CLAUDE_PLUGIN_DATA:-}
-
-session_key() {
-  field session_id | tr -c 'A-Za-z0-9_-' '_'
-}
 
 # Local clock: date and time (VAULT_HOOK_NOW overrides both, for tests), zone and UTC offset.
 now=${VAULT_HOOK_NOW:-$(date '+%Y-%m-%d %H:%M')}
@@ -110,7 +103,7 @@ EOF
   fi
   if [ "$source" = compact ]; then
     cat <<EOF
-Vault (after compaction): what startup already read in this session still counts. Keep following CONTRACT.md in the vault (agent tag \`$tag\`). Its tiers still apply: run only the steps a message needs that were not yet run. Log each finished task that changed, decided or left something open (each action if the contract is older than 1.4.0 or tiers are off; pure question and answer is not logged under tiers) at the end of today's daily note with the vault's write tool and \`append: true\`: \`- HH:MM [$tag] what you did; open: none\` (or the open questions), HH:MM read with \`date +%H:%M\` right before the write.
+Vault (after compaction): what startup already read in this session still counts. Keep following CONTRACT.md in the vault (agent tag \`$tag\`). Its tiers still apply: run only the steps a message needs that were not yet run. With contract 1.5.0 or later and tiers not off, you decide what is worth writing to the vault (CONTRACT.md section 4): most tasks need no write, but always write what I ask you to remember, log or remind me of, a decision I state, a handoff, a question for me that you end a reply without an answer to, when the work depends on it or it must outlive this chat, a correction to a note your work made wrong, waiting mail, and upkeep the contract requires (step 8 roll-ups, your agent registry row), which is not subject to this judgement. With an older contract, write as it says (re-read CONTRACT.md section 4 if you no longer have its wording); with tiers off, log every action. Log lines go at the end of today's daily note with the vault's write tool and \`append: true\`: \`- HH:MM [$tag] what you did; open: none\` (or the open questions), HH:MM read with \`date +%H:%M\` right before the write.
 EOF
     return
   fi
@@ -121,8 +114,8 @@ Vault root: \`list\` with no folder; if README.md or todo.md is there, the root 
 
 Tiers: they apply when the README's \`Contract version:\` is 1.4.0 or later and it has no \`- Vault tiers: off\` line. Otherwise run steps 1 to 8 in every session and follow that vault's CONTRACT.md on logging. Pick a tier for each message before answering, without saying so; in doubt, take the higher one. A tier sets how much is read; for a follow-up, count what the conversation already holds and do not read it again:
 - full: the answer depends on stored facts or past work (a named project, person or machine of mine; continue, last time, what did we decide; an earlier attempt, failure or result this conversation does not show; todos, reminders, mail, status, handoffs; a bare continue or ok as the first message; use the vault). Steps 1 to 8.
-- light: you will change a file or system, were asked to remember something, or have something to log (I state a decision or leave something open), and need no history. Steps 1, 2, 3 and 6, then only what the task needs.
-- none: anything else, with nothing to log. Steps 1, 2, 3 and 6, no other vault call.
+- light: you will change a file or system, were asked to remember something, or have something to write (I state a decision or leave something open), and need no history. Steps 1, 2, 3 and 6, then only what the task needs.
+- none: anything else, with normally nothing to write. Steps 1, 2, 3 and 6, no other vault call.
 Waiting mail is received in every tier: read CONTRACT.md section 7 and do the whole procedure, its log line included; the limits of the tier do not apply to it.
 
 Before answering the first message, in this order, as far as its tier asks (a later message that needs more runs the steps not yet run):
@@ -135,7 +128,9 @@ Before answering the first message, in this order, as far as its tier asks (a la
 7. Open a project hub only when the work touches that project.
 8. Roll-ups as CONTRACT.md section 4 says, after the main work (also in a light session that writes the day's first log line): a missing ## Summary for any day in the last 14 days that has a log, and last week's weekly note.
 
-Daily log (CONTRACT.md section 3): under tiers, one line per finished task that changed, decided or left something open, or is worth keeping, and none for pure question and answer; with a contract older than 1.4.0 or tiers off, as that contract says (every action gets its own line). Lines are appended at the end of ## Log with \`write\` and \`append: true\` (create a missing note from templates/daily.md first), content exactly \`- HH:MM [$tag] what you did; open: none\` (or the open questions), no leading blank line. HH:MM is the local time when you write the line. A PreToolUse hook of this plugin denies daily-note writes that break this; after a write, read the end of the note back and check the line.
+Writing to the vault (CONTRACT.md section 4): with contract 1.5.0 or later and tiers not off, you decide what is worth writing, and most tasks need no write. Write only what a later session, another agent or the other person will need and cannot get from the files, git or the notes already there; a finished task, a changed file, an answered question or a follow-up you offered is no reason by itself. This covers the daily log, hubs, the index, todos and decisions. Always write: what I ask you to remember, log or remind me of; a decision I state; a handoff, or a question for me that you end a reply without an answer to, when the work depends on it or it must outlive this chat; a correction to a note your work made wrong; waiting mail; and upkeep the contract requires (step 8 roll-ups, your agent registry row), which is not subject to this judgement. When you log, one line per piece of work. If the work stops to wait for someone, or changed a machine or service in a way no file or note shows, log it then, not at the end. With a contract older than 1.5.0, write as that contract says; with tiers off, every action gets its own line.
+
+Daily log (CONTRACT.md section 3): lines are appended at the end of ## Log with \`write\` and \`append: true\` (create a missing note from templates/daily.md first), content exactly \`- HH:MM [$tag] what you did; open: none\` (or the open questions), no leading blank line. HH:MM is the local time when you write the line. A PreToolUse hook of this plugin denies daily-note writes that break this; after a write, read the end of the note back and check the line.
 
 If the vault cannot be reached, say so in your first reply. Never guess what is in it.
 EOF
@@ -253,28 +248,8 @@ pre_write() {
   return 0
 }
 
-stop() {
-  [ -n "$state_dir" ] || return 0
-  printf '%s' "$input" | tr -d '\n' | grep -q '"stop_hook_active"[[:space:]]*:[[:space:]]*true' && return 0
-  t=$(field transcript_path)
-  [ -n "$t" ] && [ -f "$t" ] || return 0
-  # Last file edit (outside any .claude directory) and last vault write, as transcript line numbers.
-  last_edit=$(grep -n -E '"type":"tool_use","id":"[^"]*","name":"(Edit|Write|MultiEdit|NotebookEdit)"' "$t" |
-    grep -v -E '"(file|notebook)_path":"[^"]*(/|\\\\)\.claude(/|\\\\)' | tail -n 1 | cut -d: -f1)
-  [ -n "$last_edit" ] || return 0
-  last_vault=$(grep -n -E '"name":"mcp__[^"]*__(write|edit|move)"' "$t" | tail -n 1 | cut -d: -f1)
-  [ -n "$last_vault" ] && [ "$last_vault" -gt "$last_edit" ] && return 0
-  # Remind once per new edit, not on every turn end.
-  marker="$state_dir/stop-$(session_key)"
-  reminded=$(cat "$marker" 2>/dev/null)
-  [ -n "$reminded" ] && [ "$reminded" -ge "$last_edit" ] 2>/dev/null && return 0
-  mkdir -p "$state_dir" 2>/dev/null && printf '%s\n' "$last_edit" > "$marker"
-  printf '%s\n' "{\"decision\":\"block\",\"reason\":\"Vault reminder: you changed files since the last vault update. Under tiers, if this work changed, decided or left something open, or is worth keeping, append one line for the finished task; with a contract older than 1.4.0 or tiers off, append a line for every action not yet logged. Lines go at the end of today's daily note with the vault's write tool and append true (- HH:MM [$tag] what you did; open: none or the questions, HH:MM from date +%H:%M right before the write) and update the project hub's ## Now, following CONTRACT.md. If there is nothing to log, say so in one line and stop.\"}"
-}
-
 case $mode in
   session-start) session_start ;;
   pre-write) pre_write ;;
-  stop) stop ;;
 esac
 exit 0

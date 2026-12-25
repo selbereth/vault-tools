@@ -36,14 +36,18 @@ The current contract body is newer than 1.3.0, so go straight to the next sectio
 
 ## To contract 1.4.0 (tiers)
 
-1.4.0 changes what agents do, not the layout: how much a session reads and when it logs (section 4, Tiers). It is on by default. Any 1.x vault can move to it, with the owner's yes:
+The current contract body is newer than 1.4.0, so go straight to the next section. It brings in the tiers too: how much a session reads (section 4, Tiers).
+
+## To contract 1.5.0 (the agent decides what to write)
+
+1.5.0 changes what agents do, not the layout: an agent decides what is worth writing to the vault, apart from a short list it always writes (section 4, Tiers). It is on by default. Any 1.x vault can move to it, with the owner's yes:
 
 1. To keep the full startup and a log line per action, first add `- Vault tiers: off` to the README. It must be there before the version changes.
-2. Replace the body of the vault's `CONTRACT.md` and set the README's contract version to 1.4.0. A vault older than 1.3.0 then runs the checker and handles its findings with the steps above.
-3. Remove or reword startup and logging rules in the README, other vault notes and agent instruction files that still ask for the old behaviour.
-4. Update each host: the Claude Code plugin to 3.1.0, the claude.ai instructions (paste again), the Muse skill (send the prompt again, or edit the skill).
+2. Replace the body of the vault's `CONTRACT.md` and set the README's contract version to 1.5.0. A vault older than 1.3.0 then runs the checker and handles its findings with the steps above.
+3. Remove or reword startup and logging rules in the README, other vault notes and agent instruction files (including a user-level one such as `~/.claude/CLAUDE.md`) that still ask for the old behaviour. An instruction to log every finished task keeps overriding the new rule.
+4. Update each host: the Claude Code plugin to 3.2.0, the claude.ai instructions (paste again), the Muse skill (send the prompt again, or edit the skill).
 
-Host setups from 3.1.0 keep the full startup while the README names a version older than 1.4.0. A vault used by several agents changes for all of them at step 2, so update the hosts at the same time.
+Host setups from 3.2.0 keep the full startup while the README names a version older than 1.4.0, and follow the vault's own contract on writing while it names a version older than 1.5.0. Plugin 3.2.0 no longer has the Stop reminder, for any vault: one on an older contract or with tiers off keeps its logging rule but is no longer reminded of it. A vault used by several agents changes for all of them at step 2, so update the hosts at the same time.
 
 ## After
 

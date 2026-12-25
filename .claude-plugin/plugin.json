@@ -1,7 +1,7 @@
 {
   "name": "vault-tools",
-  "version": "3.1.0",
-  "description": "Vault tools for notes on a self-hosted Vault server that follow the vault contract: end-of-session handoff, vault lint, shared mail check, opt-in tiered startup, reminder and daily-log write-guard hooks, and a read-only vault-reader subagent.",
+  "version": "3.2.0",
+  "description": "Vault tools for notes on a self-hosted Vault server that follow the vault contract: end-of-session handoff, vault lint, shared mail check, opt-in tiered startup and daily-log write-guard hooks, and a read-only vault-reader subagent.",
   "author": {
     "name": "selbereth"
   },
@@ -9,7 +9,7 @@
     "vault_hooks": {
       "type": "boolean",
       "title": "Vault hooks",
-      "description": "Turn on the startup, reminder and daily-log write-guard hooks. Off by default.",
+      "description": "Turn on the startup and daily-log write-guard hooks. Off by default.",
       "required": false
     },
     "vault_project": {

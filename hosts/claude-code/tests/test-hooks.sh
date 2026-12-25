@@ -5,8 +5,7 @@ set -u
 root=$(cd "$(dirname "$0")/../../.." && pwd)
 hook="$root/hooks/vault-hook.sh"
 work=${1:-$(mktemp -d)}
-mkdir -p "$work/a b"
-export CLAUDE_PLUGIN_DATA="$work/data"
+mkdir -p "$work"
 export CLAUDE_PLUGIN_OPTION_VAULT_HOOKS=true
 unset VAULT_TOOLS_CHILD CLAUDE_PLUGIN_OPTION_VAULT_PROJECT
 pass=0 fail=0
@@ -19,24 +18,6 @@ check() { # name, expected (0 = output must match regex, 1 = output must be empt
   fi
 }
 
-edit='{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_1","name":"Edit","input":{"file_path":"D:\\work\\proj\\src\\a.py"}}]}}'
-dotedit='{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_2","name":"Write","input":{"file_path":"D:\\home\\u\\.claude\\notes.md"}}]}}'
-vault_write='{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_3","name":"mcp__claude_ai_vault__edit","input":{}}]}}'
-other_server='{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_4","name":"mcp__0a1b-uuid__write","input":{}}]}}'
-user='{"type":"user","message":{"content":"hello"}}'
-
-printf '%s\n%s\n' "$user" "$edit" > "$work/a b/t-edit.jsonl"
-printf '%s\n%s\n%s\n' "$user" "$edit" "$vault_write" > "$work/t-edit-vault.jsonl"
-printf '%s\n%s\n%s\n' "$user" "$vault_write" "$edit" > "$work/t-vault-edit.jsonl"
-printf '%s\n%s\n' "$user" "$dotedit" > "$work/t-dot.jsonl"
-printf '%s\n%s\n%s\n' "$user" "$edit" "$other_server" > "$work/t-other-prefix.jsonl"
-printf '%s\n' "$user" > "$work/t-none.jsonl"
-
-winpath() { # JSON-escaped native path when on Windows (cygpath), else the path as is
-  if command -v cygpath >/dev/null 2>&1; then cygpath -w "$1" | sed 's/\\/\\\\/g'; else printf '%s' "$1"; fi
-}
-stop_in() { printf '{"session_id":"%s","hook_event_name":"Stop","transcript_path":"%s","stop_hook_active":%s}' "$1" "$(winpath "$2")" "$3"; }
-
 # SessionStart
 out=$(printf '{"session_id":"s","hook_event_name":"SessionStart","source":"startup"}' | sh "$hook" session-start)
 check start-list 0 'MCP server `vault`' "$out"
@@ -44,19 +25,20 @@ check start-root 0 'whoami' "$out"
 check start-tag 0 'agent tag is `claude-code`' "$out"
 check start-reminders 0 'reminders\.md' "$out"
 check start-contract 0 'CONTRACT\.md' "$out"
-check start-tiers 0 '^- none: anything else, with nothing to log' "$out"
+check start-tiers 0 '^- none: anything else, with normally nothing to write' "$out"
 check start-tiers-decision 0 '^- light: .*state a decision or leave something open' "$out"
 check start-tiers-failure 0 '^- full: .*earlier attempt, failure or result' "$out"
 check start-mail-every-tier 0 'Waiting mail is received in every tier.*log line included' "$out"
 check start-block 0 '==== End mail & reminders ====.*never .none due. unless' "$out"
-check start-log-old-contract 0 '^Daily log.*older than 1\.4\.0 or tiers off.*every action' "$out"
+check start-log-old-contract 0 '^Writing to the vault.*older than 1\.5\.0, write as that contract says; with tiers off, every action' "$out"
 check start-tiers-version 0 'Contract version:.*1\.4\.0 or later' "$out"
 check start-tiers-off 0 'Vault tiers: off' "$out"
-check start-log-per-task 0 'one line per finished task' "$out"
+check start-write-judgment 0 '^Writing to the vault.*you decide what is worth writing, and most tasks need no write' "$out"
+check start-write-always 0 'Always write:.*remember, log or remind.*decision I state.*handoff.*correction.*waiting mail' "$out"
 out=$(printf '{"session_id":"s","hook_event_name":"SessionStart","source":"compact"}' | sh "$hook" session-start)
 check start-compact 0 'after compaction' "$out"
-check start-compact-tiers 0 'tiers still apply.*pure question and answer is not logged' "$out"
-# Opt-in gate: without the vault_hooks option, SessionStart and Stop print nothing.
+check start-compact-tiers 0 'tiers still apply.*you decide what is worth writing' "$out"
+# Opt-in gate: without the vault_hooks option, SessionStart prints nothing.
 out=$(printf '{}' | CLAUDE_PLUGIN_OPTION_VAULT_HOOKS= sh "$hook" session-start)
 check start-noproject-silent 1 '' "$out"
 out=$(printf '{"session_id":"s","hook_event_name":"SessionStart","source":"resume"}' | CLAUDE_PLUGIN_OPTION_VAULT_HOOKS= sh "$hook" session-start)
@@ -75,49 +57,6 @@ out=$(printf '{}' | CLAUDE_PLUGIN_OPTION_VAULT_HOOKS=false sh "$hook" session-st
 check start-false-silent 1 '' "$out"
 out=$(printf '{}' | CLAUDE_PLUGIN_OPTION_VAULT_HOOKS= CLAUDE_PLUGIN_OPTION_VAULT_PROJECT=memory sh "$hook" session-start)
 check start-old-option 0 'Vault startup' "$out"
-
-# Stop
-out=$(stop_in s1 "$work/a b/t-edit.jsonl" false | sh "$hook" stop)
-check stop-edit-blocks 0 '"decision":"block"' "$out"
-check stop-reason-tiers 0 'changed, decided or left something open' "$out"
-check stop-reason-old-contract 0 'older than 1\.4\.0 or tiers off.*every action' "$out"
-out=$(stop_in s1 "$work/a b/t-edit.jsonl" false | sh "$hook" stop)
-check stop-reminds-once 1 '' "$out"
-out=$(stop_in s2 "$work/t-edit-vault.jsonl" false | sh "$hook" stop)
-check stop-vault-after-edit 1 '' "$out"
-out=$(stop_in s3 "$work/t-vault-edit.jsonl" false | sh "$hook" stop)
-check stop-edit-after-vault 0 '"decision":"block"' "$out"
-out=$(stop_in s4 "$work/a b/t-edit.jsonl" true | sh "$hook" stop)
-check stop-active 1 '' "$out"
-out=$(printf '{"session_id":"s5", "transcript_path": "%s",\n "stop_hook_active" : true}' "$(winpath "$work/a b/t-edit.jsonl")" | sh "$hook" stop)
-check stop-active-spaced 1 '' "$out"
-out=$(stop_in s6 "$work/t-dot.jsonl" false | sh "$hook" stop)
-check stop-dotdir-ignored 1 '' "$out"
-out=$(stop_in s7 "$work/t-other-prefix.jsonl" false | sh "$hook" stop)
-check stop-any-prefix 1 '' "$out"
-out=$(stop_in s8 "$work/t-none.jsonl" false | sh "$hook" stop)
-check stop-no-edit 1 '' "$out"
-# Question and answer after logged work, or after the one reminder, stays quiet.
-printf '%s\n%s\n%s\n%s\n' "$user" "$edit" "$vault_write" "$user" > "$work/t-logged-qa.jsonl"
-out=$(stop_in s15 "$work/t-logged-qa.jsonl" false | sh "$hook" stop)
-check stop-qa-after-log 1 '' "$out"
-printf '%s\n' "$user" >> "$work/a b/t-edit.jsonl"
-out=$(stop_in s1 "$work/a b/t-edit.jsonl" false | sh "$hook" stop)
-check stop-qa-after-reminder 1 '' "$out"
-out=$(stop_in s9 "$work/missing.jsonl" false | sh "$hook" stop)
-check stop-missing-transcript 1 '' "$out"
-out=$(stop_in s11 "$work/a b/t-edit.jsonl" false | VAULT_TOOLS_CHILD=1 sh "$hook" stop)
-check stop-child-silent 1 '' "$out"
-out=$(stop_in s12 "$work/a b/t-edit.jsonl" false | CLAUDE_PLUGIN_DATA= sh "$hook" stop)
-check stop-no-data-dir 1 '' "$out"
-out=$(stop_in s13 "$work/a b/t-edit.jsonl" false | CLAUDE_PLUGIN_OPTION_VAULT_HOOKS= sh "$hook" stop)
-check stop-noproject-silent 1 '' "$out"
-out=$(stop_in s14 "$work/a b/t-edit.jsonl" false | env -u CLAUDE_PLUGIN_OPTION_VAULT_HOOKS sh "$hook" stop)
-check stop-unset-project-silent 1 '' "$out"
-out=$(stop_in s10 "$work/a b/t-edit.jsonl" false | sh "$hook" stop)
-if printf '%s' "$out" | python -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null ||
-   printf '%s' "$out" | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null; then
-  pass=$((pass+1)); else fail=$((fail+1)); printf 'FAIL stop-json-valid: %s\n' "$out"; fi
 
 # SessionStart clock and note paths
 out=$(printf '{"session_id":"s","hook_event_name":"SessionStart","source":"startup"}' | VAULT_HOOK_NOW='2026-12-09 10:00' sh "$hook" session-start)
@@ -277,6 +216,10 @@ json_ok pre-child-deny-json-valid "$(cpre "$(a_in projects/demo/demo.md 'x')")"
 real_today=$(date +%Y-%m-%d) real_hm=$(date +%H:%M)
 out=$(a_in "daily/$real_today.md" "- $real_hm [claude-code] real clock; open: none" | sh "$hook" pre-write)
 check pre-real-clock 1 '' "$out"
+
+# No Stop reminder: nothing is registered for it, and the old mode is silent.
+check no-stop-hook 1 '' "$(grep -E '"Stop"| stop\\?"' "$root/hooks/hooks.json")"
+check stop-mode-silent 1 '' "$(printf '{}' | sh "$hook" stop)"
 
 # Unknown mode and empty input never fail
 printf '' | sh "$hook" nothing; check unknown-mode-exit0 0 '^0$' "$?"
