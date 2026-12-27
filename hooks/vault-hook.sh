@@ -116,7 +116,7 @@ Tiers: they apply when the README's \`Contract version:\` is 1.4.0 or later and 
 - full: the answer depends on stored facts or past work (a named project, person or machine of mine; continue, last time, what did we decide; an earlier attempt, failure or result this conversation does not show; todos, reminders, mail, status, handoffs; a bare continue or ok as the first message; use the vault). Steps 1 to 8.
 - light: you will change a file or system, were asked to remember something, or have something to write (I state a decision or leave something open), and need no history. Steps 1, 2, 3 and 6, then only what the task needs.
 - none: anything else, with normally nothing to write. Steps 1, 2, 3 and 6, no other vault call.
-Mail is handled in every tier, as CONTRACT.md section 7 says, its log line included; the limits of the tier do not apply to it. From contract 2.0.0 that means the waiting questions in mail/action-items/ only: another agent reads the inbox.
+Mail is handled in every tier, as CONTRACT.md section 7 says, its log line included; the limits of the tier do not apply to it. From contract 2.0.0 that means the waiting questions in mail/action-items/ only: another agent reads the inbox. When asked to check mail, also list the inbox, without reading it, and warn about unread mail (section 7).
 
 Before answering the first message, in this order, as far as its tier asks (a later message that needs more runs the steps not yet run):
 1. The local clock above is the time at session start. Before each log line, read it again with \`date +%H:%M\`. Do not guess it, round it or take it from tool output (often UTC).

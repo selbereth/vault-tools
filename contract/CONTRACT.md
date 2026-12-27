@@ -84,7 +84,7 @@ In `daily/YYYY-MM-DD.md`, at the end of `## Log`, log lines as section 4 (Tiers)
 
 ### todo.md
 
-`todo.md` holds questions that need the owner's answer. It is not a task queue between agents.
+`todo.md` holds questions that need the owner's answer, except those that come out of mail, which go in `mail/action-items/` (section 7). It is not a task queue between agents.
 
 ```
 # Needs <owner>'s answer
@@ -244,7 +244,8 @@ The module needs an automatic **mail agent**, started when mail arrives. It rece
 
 ### Every session
 
-- At session start, and whenever the owner says "check mail", list `mail/action-items/` (skip `README.md`) and report each question. Do not list, read, move or archive anything in an inbox.
+- At session start, and whenever the owner says "check mail", list `mail/action-items/` (skip `README.md`) and report each question. Do not read, move or archive anything in an inbox, and do not list one, with one exception: when the owner says "check mail", also list `mail/inbox/` and warn the owner if a note (not `README.md`) has waited there more than 30 minutes, because the mail agent may have stopped.
+- `mail/action-items/` holds only questions that come out of mail: the mail agent's, or a later follow-up on them. Every other question for the owner goes in `todo.md` (section 3). A question is in one of the two, never both.
 - Only the owner answers an action item. Never answer one yourself or treat a guess as the answer.
 - When the owner answers, carry out exactly what the answer covers, usually a reply. Update the pending note if there is one. Once the answer is fully handled, delete the action item. Then log one line (section 3). If a step fails, keep the note and say so.
 
