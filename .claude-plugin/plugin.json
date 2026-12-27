@@ -1,7 +1,7 @@
 {
   "name": "vault-tools",
-  "version": "3.2.0",
-  "description": "Vault tools for notes on a self-hosted Vault server that follow the vault contract: end-of-session handoff, vault lint, shared mail check, opt-in tiered startup and daily-log write-guard hooks, and a read-only vault-reader subagent.",
+  "version": "4.0.0",
+  "description": "Vault tools for notes on a self-hosted Vault server that follow the vault contract: end-of-session handoff, vault lint, mail question check, opt-in tiered startup and daily-log write-guard hooks, and a read-only vault-reader subagent.",
   "author": {
     "name": "selbereth"
   },

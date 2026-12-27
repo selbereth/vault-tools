@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 # Contract version whose rules this checker implements.
-CHECKER_VERSION = "1.5.0"
+CHECKER_VERSION = "2.0.0"
 CONTRACT_SOURCE = Path(__file__).resolve().parent.parent / "contract" / "CONTRACT.md"
 
 SEMVER = r"\d+\.\d+\.\d+"
@@ -489,24 +489,17 @@ def check(vault, mail=False, today=None, now_time=None):
                     report.problem("templates/daily.md: missing '%s'" % h)
 
     if mail:
-        shared = vault / "projects/shared"
-        if not (shared / "shared.md").is_file():
-            report.problem("projects/shared/shared.md: required file missing (mail module)")
-        if shared.is_dir():
-            for inbox in sorted(p for p in shared.glob("to-*") if p.is_dir()):
-                for f in sorted(inbox.iterdir()):
-                    if f.is_file() and f.suffix == ".md" and not MAIL_NOTE_RE.match(f.name):
-                        report.problem("projects/shared/%s/%s: mail note name must be "
-                                       "YYYY-MM-DD-HHMM-subject.md" % (inbox.name, f.name))
-            for archive in sorted(p for p in shared.glob("*/mail-archive") if p.is_dir()):
-                rel = "projects/shared/%s/mail-archive" % archive.parent.name
-                for f in sorted(archive.iterdir()):
-                    if f.is_dir():
-                        report.problem("%s/%s/: archived mail goes directly in mail-archive/, "
-                                       "not in a subfolder" % (rel, f.name))
-                    elif f.suffix == ".md" and not MAIL_NOTE_RE.match(f.name):
-                        report.problem("%s/%s: archived mail keeps its name, "
-                                       "YYYY-MM-DD-HHMM-subject.md" % (rel, f.name))
+        for rel in ("mail/mail.md", "mail/mail-agent.md"):
+            if not (vault / rel).is_file():
+                report.problem("%s: required file missing (mail module)" % rel)
+        folders = [vault / "mail/inbox", vault / "mail/action-items"]
+        folders += sorted((vault / "mail/archive").glob("from-*"))
+        for folder in (p for p in folders if p.is_dir()):
+            rel = folder.relative_to(vault).as_posix()
+            for f in sorted(folder.iterdir()):
+                if (f.is_file() and f.suffix == ".md" and f.name != "README.md"
+                        and not MAIL_NOTE_RE.match(f.name)):
+                    report.problem("%s/%s: note name must be YYYY-MM-DD-HHMM-subject.md" % (rel, f.name))
 
     return report.problems, report.warnings
 

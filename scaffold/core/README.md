@@ -7,7 +7,7 @@ type: note
 
 A shared memory for {{OWNER}} and the AI agents that work with {{OWNER}}. Agents read it at the start of a session and write to it as they work.
 
-Contract version: 1.5.0
+Contract version: 2.0.0
 Contract adopted: {{DATE}}
 
 The rules are in [[CONTRACT]]. Its section 4 says how much a session reads and what it writes. This file holds only what is specific to this vault.
