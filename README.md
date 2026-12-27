@@ -19,7 +19,7 @@ They expect a Vault server connected as an MCP server, normally named `vault` (t
 
 ## Vault contract, checker and hooks
 
-`contract/CONTRACT.md` is the standard a vault follows: layout, agent tags, log line and `todo.md` formats, startup routine with its three tiers (how much a session reads and what it writes) and the optional mail module. If a skill or hook disagrees with it, the contract wins. `contract/MIGRATION.md` brings an existing vault under it, additions only. `scaffold/` holds starter files for a fresh vault; `python3 tools/stamp_scaffold.py <out_dir> --owner NAME --timezone ZONE [--mail --other NAME]` fills them in.
+`contract/CONTRACT.md` is the standard a vault follows: layout, agent tags, log line and `todo.md` formats, startup routine with its three tiers (how much a session reads and what it writes) and the optional mail module (an automatic mail agent reads the inbox; other sessions only handle the questions it leaves for you). If a skill or hook disagrees with it, the contract wins. `contract/MIGRATION.md` brings an existing vault under it, additions only. `scaffold/` holds starter files for a fresh vault; `python3 tools/stamp_scaffold.py <out_dir> --owner NAME --timezone ZONE [--mail --other NAME]` fills them in.
 
 `python3 tools/vault_conform.py <vault_dir> [--mail] [--strict]` checks a local copy or export of a vault against the contract, offline. vault-lint checks the live vault over MCP; the two check different things. Tests: `python3 -m unittest discover -s tools -p "test_*.py"` and `sh hosts/claude-code/tests/test-hooks.sh <scratch dir>`.
 

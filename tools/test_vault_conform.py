@@ -3,6 +3,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -58,7 +59,7 @@ class ConformTest(unittest.TestCase):
 
     def test_mail_missing_fails(self):
         self.stamp()
-        self.assertTrue(any("shared.md" in p for p in self.probs(mail=True)))
+        self.assertTrue(any("mail/mail.md" in p for p in self.probs(mail=True)))
 
     def test_stamp_refuses_non_empty(self):
         self.stamp()
@@ -70,8 +71,8 @@ class ConformTest(unittest.TestCase):
             self.assertNotIn("{{", str(f.relative_to(self.vault)))
             if f.is_file() and f.suffix == ".md":
                 self.assertNotIn("{{", f.read_text(encoding="utf-8"))
-        self.assertTrue((self.vault / "projects/shared/to-robin").is_dir())
-        self.assertTrue((self.vault / "projects/shared/alex").is_dir())
+        self.assertTrue((self.vault / "mail/inbox/README.md").is_file())
+        self.assertIn("@robin/mail/inbox/", (self.vault / "mail/mail.md").read_text(encoding="utf-8"))
         self.assertEqual(list(self.vault.rglob(".gitkeep")), [])
         readme = (self.vault / "README.md").read_text(encoding="utf-8")
         self.assertIn("- Mail module: on", readme)
@@ -358,12 +359,10 @@ class ConformTest(unittest.TestCase):
         self.assertTrue(any("newer than this checker" in w for w in warns))
 
     def test_older_minor_vault_passes(self):
-        self.stamp()
-        old = "%d.%d.0" % (MAJOR, MINOR - 1)
-        for rel in ("README.md", "CONTRACT.md"):
-            p = self.vault / rel
-            p.write_text(p.read_text(encoding="utf-8").replace(VERSION, old), encoding="utf-8")
-        self.assertEqual(self.check(), ([], []))
+        self.stamp()  # the vault stays at VERSION; the checker is made one minor newer
+        newer = "%d.%d.0" % (MAJOR, MINOR + 1)
+        with mock.patch.object(vault_conform, "CHECKER_VERSION", newer):
+            self.assertEqual(self.check(), ([], []))
 
     def test_altered_contract_body(self):
         self.stamp()
@@ -388,33 +387,19 @@ class ConformTest(unittest.TestCase):
         self.assertEqual(vault_conform.CHECKER_VERSION, m.group(1))
 
     # mail
-    def test_mail_with_one_inbox_passes(self):
+    def test_mail_good_names_pass(self):
         self.stamp(mail=True)
-        self.write("projects/shared/to-alex/2026-12-09-1015-hello.md", "hi\n")
+        self.write("mail/inbox/2026-12-09-1015-robin-hello.md", "hi\n")
+        self.write("mail/archive/from-robin/2026-12-09-1015-robin-hello.md", "hi\n")
+        self.write("mail/action-items/2026-12-09-1020-ok-to-share-the-list.md", "?\n")
+        self.write("mail/pending/q-20261209-1020-robin.md", "open\n")
         self.assertEqual(self.probs(mail=True), [])
 
-    def test_mail_bad_note_name(self):
+    def test_mail_bad_names(self):
         self.stamp(mail=True)
-        self.write("projects/shared/to-alex/hello.md", "hi\n")
-        self.assertEqual(len(self.probs(mail=True)), 1)
-
-    def test_mail_archive_passes(self):
-        self.stamp(mail=True)
-        self.write("projects/shared/alex/mail-archive/2026-12-09-1015-robin-hello.md", "hi\n")
-        self.write("projects/shared/alex/notes.md", "free name outside the archive\n")
-        self.assertEqual(self.probs(mail=True), [])
-
-    def test_mail_archive_bad_name(self):
-        self.stamp(mail=True)
-        self.write("projects/shared/alex/mail-archive/hello.md", "hi\n")
-        probs = self.probs(mail=True)
-        self.assertEqual(len(probs), 1)
-        self.assertIn("mail-archive/hello.md", probs[0])
-
-    def test_mail_archive_subfolder_fails(self):
-        self.stamp(mail=True)
-        self.write("projects/shared/alex/mail-archive/2026/12/2026-12-09-1015-robin-hello.md", "hi\n")
-        self.assertEqual(len(self.probs(mail=True)), 1)
+        for rel in ("mail/inbox/hello.md", "mail/archive/from-robin/hello.md", "mail/action-items/hello.md"):
+            self.write(rel, "hi\n")
+        self.assertEqual(len(self.probs(mail=True)), 3)
 
     def hub(self, now, name="demo-app", last_active="2026-12-08"):
         self.write("projects/index.md", "# Open projects\n\n- [[%s]]: an app. Active, last active %s. Next: ship\n"

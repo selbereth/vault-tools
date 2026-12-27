@@ -40,7 +40,7 @@ The current contract body is newer than 1.4.0, so go straight to the next sectio
 
 ## To contract 1.5.0 (the agent decides what to write)
 
-1.5.0 changes what agents do, not the layout: an agent decides what is worth writing to the vault, apart from a short list it always writes (section 4, Tiers). It is on by default. Any 1.x vault can move to it, with the owner's yes:
+1.5.0 changes what agents do, not the layout: an agent decides what is worth writing to the vault, apart from a short list it always writes (section 4, Tiers). It is on by default. Any 1.x vault can move to it (or go straight to 2.0.0 below), with the owner's yes:
 
 1. To keep the full startup and a log line per action, first add `- Vault tiers: off` to the README. It must be there before the version changes.
 2. Replace the body of the vault's `CONTRACT.md` and set the README's contract version to 1.5.0. A vault older than 1.3.0 then runs the checker and handles its findings with the steps above.
@@ -49,9 +49,17 @@ The current contract body is newer than 1.4.0, so go straight to the next sectio
 
 Host setups from 3.2.0 keep the full startup while the README names a version older than 1.4.0, and follow the vault's own contract on writing while it names a version older than 1.5.0. Plugin 3.2.0 no longer has the Stop reminder, for any vault: one on an older contract or with tiers off keeps its logging rule but is no longer reminded of it. A vault used by several agents changes for all of them at step 2, so update the hosts at the same time.
 
+## To contract 2.0.0 (mail agent, no shared folder)
+
+2.0.0 replaces the mail module. A vault without it only needs steps 2 and 5. With it, get the owner's yes, and agree the change with the people they share mail with:
+
+1. Set up the automatic mail agent first. Without it, nothing reads the inbox.
+2. Replace the body of the vault's `CONTRACT.md` and set the README's contract version to 2.0.0.
+3. Create the `mail/` notes from `scaffold/mail/`, fill in the addresses, and share `mail/inbox` and `mail/pending`.
+4. Move what is still useful in `projects/shared/` into project folders and share those. Move old mail under `mail/archive/`. Then drop the old share.
+5. Update each host: the Claude Code plugin to 4.0.0, the claude.ai instructions, the Muse skill.
+
 ## After
 
 - Run the checker again on a fresh copy. Exit 0 with only `warning:` lines for legacy notes and out-of-order times is the expected result.
 - Agents start following the contract's startup routine. Host setup is separate from this plan.
-- If the vault has the mail module and its agents still delete filed mail, switching to the archive rule (section 7) changes `shared.md`, which both people share: it is a decision, `proposed` until the other person agrees, and then each person's agents switch together; the two people may switch at different times (section 7).
-- If the vault has the mail module, check that the existing `projects/shared/` folder names are lowercase and match the contract. Renaming folders moves notes, so it needs the owner's yes and the other person's agreement.
