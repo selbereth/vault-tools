@@ -5,10 +5,10 @@ Vault end-of-session handoff and weekly vault lint for notes on a self-hosted Va
 | Skill | What it does |
 |---|---|
 | `/vault-tools:handoff` | End-of-session update: daily log, project status, questions, todos and decisions. |
-| `/vault-tools:check-mail` | Reads new mail in the shared vault, archives and files it, and reports it. |
+| `/vault-tools:check-mail` | Shows the mail questions waiting for your answer (`mail/action-items/`), and acts on your answers. |
 | `/vault-tools:vault-lint` | Reports layout, frontmatter and rollup problems. Changes nothing. |
 
-They expect a Vault server connected as an MCP server, normally named `vault` (the claude.ai connector, the `vault` plugin or `claude mcp add`). Its tools are `read`, `list`, `find`, `search`, `write`, `edit`, `move`, `delete`, `backlinks` and `whoami`. The skills find your vault root themselves (the server's root or your user folder), and check-mail also looks for mail in the sender's tree under `@<alias>/`. Basic Memory is no longer supported; 2.2.1 is the last release for it.
+They expect a Vault server connected as an MCP server, normally named `vault` (the claude.ai connector, the `vault` plugin or `claude mcp add`). Its tools are `read`, `list`, `find`, `search`, `write`, `edit`, `move`, `delete`, `backlinks` and `whoami`. The skills find your vault root themselves (the server's root or your user folder). Basic Memory is no longer supported; 2.2.1 is the last release for it.
 
 ## Install
 
